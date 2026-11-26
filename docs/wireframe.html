@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe BiblioDecide</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; background: #e9ecef; margin: 0; padding: 20px; color: #333; }
+  .pagina { max-width: 1100px; margin: 0 auto; background: #fff; border: 2px solid #495057; padding: 16px; }
+  .caja { border: 2px dashed #868e96; background: #f8f9fa; padding: 10px; border-radius: 4px; }
+  .caja h3 { margin: 0 0 6px; font-size: 14px; }
+  .caja p { margin: 0; font-size: 12px; color: #666; }
+  .grafico { height: 130px; display: flex; align-items: center; justify-content: center; background: repeating-linear-gradient(45deg,#f1f3f5,#f1f3f5 8px,#e9ecef 8px,#e9ecef 16px); font-size: 12px; color: #555; text-align: center; margin-top: 6px; }
+  .fila { display: grid; gap: 12px; margin-top: 12px; }
+  .f-enc { grid-template-columns: 2fr 1fr; }
+  .f-filtros { grid-template-columns: repeat(5, 1fr); }
+  .f-kpi { grid-template-columns: repeat(5, 1fr); }
+  .f-2 { grid-template-columns: 1fr 1fr; }
+  .f-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .ctrl { background: #fff; border: 1px solid #adb5bd; padding: 6px; font-size: 12px; text-align: center; }
+  .kpi { text-align: center; }
+  .kpi b { display: block; font-size: 22px; margin: 4px 0; }
+  .num { display: inline-block; background: #343a40; color: #fff; border-radius: 50%; width: 20px; height: 20px; line-height: 20px; text-align: center; font-size: 11px; margin-right: 4px; }
+  .slider { height: 6px; background: #adb5bd; border-radius: 3px; margin: 10px 0 4px; position: relative; }
+  .slider::after { content: ""; position: absolute; left: 55%; top: -4px; width: 14px; height: 14px; border-radius: 50%; background: #343a40; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+  th, td { border: 1px solid #adb5bd; padding: 4px; text-align: left; }
+  th { background: #dee2e6; }
+  .nota { font-size: 11px; color: #666; margin-top: 10px; }
+  @media (max-width: 800px) {
+    .f-enc, .f-filtros, .f-kpi, .f-2, .f-3 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="pagina">
+
+  <!-- 1 Encabezado -->
+  <div class="fila f-enc" style="margin-top:0">
+    <div class="caja"><h3><span class="num">1</span>BiblioDecide</h3><p>Priorización de categorías de libros con presupuesto limitado</p></div>
+    <div class="caja"><h3>Escenario activo: Base</h3><p>Última actualización de datos: AAAA-MM-DD HH:MM</p></div>
+  </div>
+
+  <!-- 2 Filtros -->
+  <div class="fila f-filtros">
+    <div class="ctrl"><span class="num">2</span>Escenario<br>[ Base v ]</div>
+    <div class="ctrl">Estado de la categoría<br>[ Todas v ]</div>
+    <div class="ctrl">Calificación mínima<br>[ 0.0 ------o ]</div>
+    <div class="ctrl">Filtros activos:<br>Base · Todas · ≥ 0.0</div>
+    <div class="ctrl"><b>[ Restablecer ]</b></div>
+  </div>
+
+  <!-- 3 KPI -->
+  <div class="fila f-kpi">
+    <div class="caja kpi"><span class="num">3</span>Evaluadas<b>KPI 1</b><p>vs. base</p></div>
+    <div class="caja kpi">Seleccionadas<b>KPI 2</b><p>vs. umbrales originales</p></div>
+    <div class="caja kpi">Cumplimiento<b>KPI 3 %</b><p>sobre evaluadas</p></div>
+    <div class="caja kpi">Índice de valor medio<b>KPI 4</b><p>seleccionadas</p></div>
+    <div class="caja kpi">Afectadas vs. referencia<b>KPI 5</b><p>entran · salen · cambian</p></div>
+  </div>
+
+  <!-- 4 Gráficos de exploración -->
+  <div class="fila f-3">
+    <div class="caja"><h3><span class="num">4</span>Comparar categorías</h3><p>¿Qué categorías priorizar y en qué orden?</p>
+      <div class="grafico">Barras ordenadas por índice de valor<br>(clic en barra = detalle)</div></div>
+    <div class="caja"><h3>Relacionar variables</h3><p>¿Cómo se relacionan precio y demanda frente a los umbrales?</p>
+      <div class="grafico">Dispersión precio prom. vs. obras (log)<br>con líneas de umbral</div></div>
+    <div class="caja"><h3>Analizar composición</h3><p>¿Por qué se excluyen las categorías?</p>
+      <div class="grafico">Barras apiladas por motivo<br>(seleccionada, precio, demanda, datos)</div></div>
+  </div>
+
+  <!-- 5 Comparación de escenarios -->
+  <div class="fila">
+    <div class="caja"><h3><span class="num">5</span>Comparación de escenarios (base vs. variante)</h3>
+      <p>¿Cómo cambia la decisión con los datos? Los escenarios son variantes independientes, no se suman.</p>
+      <div class="fila f-2">
+        <div class="grafico">Cambio de posición por categoría<br>(base vs. prueba 1 · entra / sale / sube-baja)</div>
+        <div class="grafico">Valores que explican la diferencia<br>(libro, precio antes y después; duplicado detectado)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 Simulador -->
+  <div class="fila">
+    <div class="caja"><h3><span class="num">6</span>Simulador de decisiones</h3>
+      <p>¿Qué pasa si cambio los umbrales? No modifica la base de datos.</p>
+      <div class="fila f-3">
+        <div><small>Precio máximo P_MAX (£)</small><div class="slider"></div></div>
+        <div><small>Obras mínimas W_MIN</small><div class="slider"></div></div>
+        <div class="ctrl"><b>Original: 12 | Simulada: __</b><br>[ Restablecer valores originales ]</div>
+      </div>
+      <div class="fila f-2">
+        <div class="grafico">Categorías que entran / salen frente a los umbrales originales</div>
+        <div class="grafico">Sensibilidad: seleccionadas según P_MAX</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7 Tabla y drill-down -->
+  <div class="fila f-2" style="grid-template-columns:3fr 2fr">
+    <div class="caja"><h3><span class="num">7</span>Tabla de detalle de categorías</h3>
+      <table>
+        <tr><th>Prioridad</th><th>Categoría</th><th>Libros</th><th>Precio prom.</th><th>Calif.</th><th>Obras</th><th>Índice</th><th>Estado</th></tr>
+        <tr><td>1</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>Seleccionada</td></tr>
+        <tr><td>2</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>Seleccionada</td></tr>
+        <tr><td>—</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>No evaluable</td></tr>
+      </table>
+      <p class="nota">Estado vacío: "Sin resultados para los filtros activos".</p></div>
+    <div class="caja"><h3>Drill-down: libros de la categoría elegida</h3>
+      <table>
+        <tr><th>Título</th><th>Precio £</th><th>Calif.</th></tr>
+        <tr><td>…</td><td>…</td><td>…</td></tr>
+        <tr><td>…</td><td>…</td><td>…</td></tr>
+      </table>
+      <p class="nota">Botón "Volver a la vista general" (roll-up).</p></div>
+  </div>
+
+  <!-- 8 Hallazgos -->
+  <div class="fila">
+    <div class="caja"><h3><span class="num">8</span>Hallazgos y acción recomendada</h3>
+      <p>Resumen de 2 hallazgos con escenario, filtros y cifras, y 1 acción recomendada con su limitación.</p></div>
+  </div>
+
+  <p class="nota">Wireframe de BiblioDecide. Zonas numeradas: 1 encabezado · 2 filtros · 3 KPI · 4 gráficos · 5 escenarios · 6 simulador · 7 tabla y detalle · 8 hallazgos.</p>
+</div>
+</body>
+</html>

@@ -66,4 +66,12 @@
 | Acción | Si es alto, validar los datos que cambiaron antes de comprar |
 
 ## Filtros (slice y dice)
-Se definen en la siguiente iteración del diseño.
+| Filtro | Valores | Operación OLAP |
+|---|---|---|
+| Escenario | base, prueba1_altera, prueba2_conserva | Slice (fija una variante) |
+| Estado de la categoría | Seleccionada, evaluable no seleccionada, no evaluable | Dice (restringe por una dimensión) |
+| Calificación promedio mínima | 0 a 5 | Dice (restringe por una medida) |
+| Selección de una categoría | Una de las 50 | Drill-down (de categoría a libros) |
+| Volver a la vista general | Restablece filtros | Roll-up (de libros a categorías) |
+
+Los umbrales P_MAX y W_MIN pertenecen al simulador y no son filtros: no restringen la vista, sino que recalculan la decisión.
