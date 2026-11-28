@@ -26,3 +26,20 @@ FROM (SELECT (NOT es_relleno AND NOT sin_cobertura_b AND n_libros >= n_min_libro
              seleccionada AS ref
       FROM decision_categorias
       WHERE id_escenario = :'esc' AND calif_prom >= :calif_min) t;
+
+-- KPI 5: cambios de posición (seleccionadas en ambas situaciones con distinta posición)
+SELECT count(*) AS cambian_posicion
+FROM (
+  SELECT clave_categoria,
+         row_number() OVER (ORDER BY calif_prom/precio_prom DESC, categoria) AS pos_act
+  FROM decision_categorias
+  WHERE id_escenario = :'esc' AND calif_prom >= :calif_min
+    AND NOT es_relleno AND NOT sin_cobertura_b AND n_libros >= n_min_libros
+    AND precio_prom <= :p_max AND work_count >= :w_min
+) a
+JOIN (
+  SELECT clave_categoria, prioridad AS pos_ref
+  FROM decision_categorias
+  WHERE id_escenario = :'esc' AND seleccionada AND calif_prom >= :calif_min
+) r USING (clave_categoria)
+WHERE a.pos_act <> r.pos_ref;
