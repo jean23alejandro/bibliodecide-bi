@@ -3,7 +3,7 @@
 **Responsable de todos los indicadores:** Coordinación de adquisiciones.
 **Tabla fuente:** `decision_categorias` (una fila = una categoría en un escenario).
 **Granularidad:** categoría por escenario (50 categorías por escenario).
-**Regla general:** todos los KPI se calculan sobre el escenario activo, con los umbrales activos del simulador y los filtros aplicados.
+**Regla general:** todos los KPI se calculan sobre el escenario activo, con los umbrales activos del simulador (P_MAX y W_MIN) y el filtro de calificación promedio mínima. El filtro de estado de la categoría no afecta a los KPI (solo a la tabla y a los gráficos), porque con "no evaluable" el KPI 1 valdría siempre 0. N_MIN_LIBROS es fijo y no lo mueve el simulador.
 
 ## KPI 1. Categorías evaluadas
 | Campo | Definición |
@@ -12,7 +12,7 @@
 | Fórmula | COUNT(categorías con evaluable = true), con n_libros >= N_MIN_LIBROS |
 | Unidad | Número de categorías |
 | Granularidad y filtros | Categoría. Escenario, umbral N_MIN_LIBROS y filtros activos |
-| Referencia | Escenario base |
+| Referencia | Mismo escenario (N_MIN_LIBROS es fijo, así que no varía con el simulador) |
 | Dirección esperada | Neutral (describe la base del análisis) |
 | Interpretación | Cuántas categorías tienen datos suficientes para decidir |
 | Acción | Si es bajo, revisar el N_MIN_LIBROS o ampliar la fuente antes de decidir |
@@ -57,13 +57,13 @@
 | Campo | Definición |
 |---|---|
 | Significado | Categorías que entran, salen o cambian de posición respecto a la referencia |
-| Fórmula | entran + salen + cambian de posición, comparando contra la referencia |
+| Fórmula | entran + salen + cambian de posición, comparando contra la referencia (solo cuentan como cambio de posición las categorías seleccionadas en ambas situaciones) |
 | Unidad | Número de categorías |
-| Granularidad y filtros | Categoría. Escenario activo y umbrales activos |
-| Referencia | Escenario base si se analiza una variante. Umbrales originales del mismo escenario si se usa el simulador |
+| Granularidad y filtros | Categoría. Escenario activo, umbrales activos y calificación mínima (se aplica igual a la selección actual y a la referencia) |
+| Referencia | Siempre el mismo escenario con sus umbrales originales (P_MAX, W_MIN y N_MIN_LIBROS guardados por el ETL). Con los umbrales originales el KPI vale 0. La diferencia entre una variante y el escenario base se analiza en la comparación de escenarios, no en este KPI |
 | Dirección esperada | Más bajo indica una decisión más estable |
 | Interpretación | Qué tan robusta es la decisión ante un cambio de datos o de umbrales |
-| Acción | Si es alto, validar los datos que cambiaron antes de comprar |
+| Acción | Si es alto, la lista es sensible al umbral: revisar las categorías cercanas al límite antes de comprar |
 
 ## Filtros (slice y dice)
 | Filtro | Valores | Operación OLAP |
