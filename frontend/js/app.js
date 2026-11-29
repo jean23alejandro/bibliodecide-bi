@@ -279,6 +279,7 @@ async function cargarEscenarios() {
       })
     );
     sel.value = estado.escenario;
+    cargarComparacion();
     cargar();
   } catch (err) {
     mostrarError(err);
@@ -311,6 +312,8 @@ function registrarEventos() {
   $("btn-reintentar").addEventListener("click", () =>
     estado.escenarios.length ? cargar() : cargarEscenarios()
   );
+  $("btn-cerrar-libros").addEventListener("click", cerrarCategoria);
+  $("sel-variante").addEventListener("change", renderComparacion);
 }
 
 registrarEventos(); // una sola vez

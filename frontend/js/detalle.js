@@ -115,5 +115,3 @@ function cerrarCategoria() {
   $("panel-libros").classList.add("hidden");
   resaltarFila();
 }
-
-$("btn-cerrar-libros").addEventListener("click", cerrarCategoria);

@@ -245,6 +245,88 @@ def libros_de_categoria(clave: str, escenario: str = Query("base")):
         "libros": libros,
     }
 
+def _evaluar_escenario(escenario):
+    """Regla con los umbrales originales del escenario (sin filtros)."""
+    orig = _parametros_originales(escenario)
+    filas = ejecutar(
+        SQL_REGLA,
+        {"esc": escenario, "p_max": orig["p_max"], "w_min": orig["w_min"],
+         "n_min": orig["n_min_libros"]},
+    )
+    return orig, filas
+
+
+def _difiere(a, b):
+    if a is None or b is None:
+        return a != b
+    return abs(a - b) > 1e-9
+
+
+@app.get("/api/comparacion")
+def comparacion():
+    """Base contra cada variante (umbrales originales de cada escenario)."""
+    orig_b, filas_b = _evaluar_escenario("base")
+    base = {f["clave_categoria"]: f for f in filas_b}
+    ids = [r["id_escenario"] for r in ejecutar(
+        "SELECT DISTINCT id_escenario FROM decision_categorias "
+        "WHERE id_escenario <> 'base' ORDER BY id_escenario"
+    )]
+
+    variantes = []
+    for esc_id in ids:
+        orig_v, filas_v = _evaluar_escenario(esc_id)
+        cats = []
+        n_entran = n_salen = n_cambian = n_datos = 0
+        for v in filas_v:
+            b = base.get(v["clave_categoria"])
+            if b is None:
+                continue
+            if v["seleccionada"] and not b["seleccionada"]:
+                tipo = "entra"; n_entran += 1
+            elif b["seleccionada"] and not v["seleccionada"]:
+                tipo = "sale"; n_salen += 1
+            elif v["seleccionada"] and b["seleccionada"] and v["prioridad"] != b["prioridad"]:
+                tipo = "cambia_posicion"; n_cambian += 1
+            elif any(_difiere(v[k], b[k]) for k in ("precio_prom", "calif_prom", "work_count", "n_libros")):
+                tipo = "solo_datos"; n_datos += 1
+            else:
+                continue
+            cats.append({
+                "clave_categoria": v["clave_categoria"],
+                "categoria": v["categoria"],
+                "cambio": tipo,
+                "precio_base": round(b["precio_prom"], 4),
+                "precio_var": round(v["precio_prom"], 4),
+                "indice_base": round(b["indice_valor"], 4),
+                "indice_var": round(v["indice_valor"], 4),
+                "prioridad_base": b["prioridad"],
+                "prioridad_var": v["prioridad"],
+                "n_libros_base": b["n_libros"],
+                "n_libros_var": v["n_libros"],
+            })
+        orden = {"entra": 0, "sale": 1, "cambia_posicion": 2, "solo_datos": 3}
+        cats.sort(key=lambda c: (orden[c["cambio"]],
+                                 c["prioridad_var"] or c["prioridad_base"] or 999,
+                                 c["categoria"]))
+        total = n_entran + n_salen + n_cambian
+        variantes.append({
+            "escenario": esc_id,
+            "parametros": {"p_max": orig_v["p_max"], "w_min": orig_v["w_min"],
+                           "n_min_libros": orig_v["n_min_libros"]},
+            "kpis": _resumen(filas_v),
+            "afectadas": {"entran": n_entran, "salen": n_salen,
+                          "cambian_posicion": n_cambian, "solo_datos": n_datos,
+                          "total": total},
+            "decision_alterada": total > 0,
+            "categorias": cats,
+        })
+    return {
+        "base": {"escenario": "base",
+                 "parametros": {"p_max": orig_b["p_max"], "w_min": orig_b["w_min"],
+                                "n_min_libros": orig_b["n_min_libros"]},
+                 "kpis": _resumen(filas_b)},
+        "variantes": variantes,
+    }
 
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
 app.mount("/", StaticFiles(directory=FRONTEND, html=True), name="frontend")
