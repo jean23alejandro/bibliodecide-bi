@@ -36,6 +36,15 @@
           <input id="inp-calif" type="number" min="0" max="5" step="0.1" value="0"
                  class="border border-slate-300 rounded px-3 py-2 w-40">
         </div>
+        <div class="flex flex-col">
+          <label for="sel-estado" class="text-sm font-medium mb-1">Estado de la categoría</label>
+          <select id="sel-estado" class="border border-slate-300 rounded px-3 py-2 bg-white">
+            <option value="">Todas</option>
+            <option value="seleccionada">Seleccionadas</option>
+            <option value="evaluada_no_seleccionada">Evaluadas, no seleccionadas</option>
+            <option value="no_evaluable">No evaluables</option>
+          </select>
+        </div>
         <button id="btn-restablecer" type="button"
                 class="border border-slate-400 rounded px-4 py-2 hover:bg-slate-100">
           Restablecer filtros
@@ -62,7 +71,38 @@
       </p>
     </section>
 
-    <!-- Aquí irán gráficos, comparación, simulador y tabla (pasos 4 a 7) -->
+    <!-- Tabla de detalle -->
+    <section aria-label="Tabla de detalle" class="bg-white rounded-lg border border-slate-200 p-4">
+      <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between mb-3">
+        <h2 class="text-lg font-semibold">Detalle de categorías</h2>
+        <p id="conteo-tabla" class="text-sm text-slate-600"></p>
+      </div>
+      <p id="aviso-tabla" class="hidden mb-3 bg-amber-50 border border-amber-300 text-amber-900 rounded-lg p-3 text-sm">
+        Ninguna categoría evaluable cumple este filtro; se muestran solo categorías no evaluables.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+          <thead class="text-left text-slate-600 border-b border-slate-200">
+            <tr>
+              <th scope="col" class="py-2 pr-3 font-medium">Prioridad</th>
+              <th scope="col" class="py-2 pr-3 font-medium">Categoría</th>
+              <th scope="col" class="py-2 pr-3 font-medium">Estado</th>
+              <th scope="col" class="py-2 pr-3 font-medium">Motivo</th>
+              <th scope="col" class="py-2 pr-3 font-medium text-right">Precio prom. (£)</th>
+              <th scope="col" class="py-2 pr-3 font-medium text-right">Calificación (0–5)</th>
+              <th scope="col" class="py-2 pr-3 font-medium text-right">Obras (work_count)</th>
+              <th scope="col" class="py-2 pr-3 font-medium text-right">Libros</th>
+              <th scope="col" class="py-2 pr-3 font-medium text-right">Índice de valor</th>
+              <th id="th-cambio" scope="col" class="hidden py-2 font-medium">Cambio vs. referencia</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-cuerpo"></tbody>
+        </table>
+      </div>
+      <p id="tabla-vacia" class="hidden py-6 text-center text-slate-600">
+        Ninguna categoría cumple los filtros actuales. Usa "Restablecer filtros" para volver a la vista general.
+      </p>
+    </section>
 
   </main>
 

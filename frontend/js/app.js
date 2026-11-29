@@ -6,7 +6,25 @@ const NOMBRES_ESCENARIO = {
   prueba2_conserva: "Prueba 2 · cambio que conserva la decisión",
 };
 
-const estado = { escenario: "base", califMin: 0, escenarios: [], peticion: 0 };
+const ETIQUETA_ESTADO = {
+  seleccionada: "Seleccionada",
+  evaluada_no_seleccionada: "Evaluada, no seleccionada",
+  no_evaluable: "No evaluable",
+};
+
+const CLASE_ESTADO = {
+  seleccionada: "bg-green-100 text-green-800 border-green-300",
+  evaluada_no_seleccionada: "bg-amber-100 text-amber-800 border-amber-300",
+  no_evaluable: "bg-slate-100 text-slate-700 border-slate-300",
+};
+
+const estado = {
+  escenario: "base",
+  califMin: 0,
+  estadoCat: "",
+  escenarios: [],
+  peticion: 0,
+};
 
 const $ = (id) => document.getElementById(id);
 
@@ -63,6 +81,46 @@ function crearChip(texto) {
   return s;
 }
 
+function celda(texto, clase = "") {
+  const td = document.createElement("td");
+  td.className = `py-2 pr-3 ${clase}`.trim();
+  td.textContent = texto;
+  return td;
+}
+
+function textoCambio(c) {
+  if (c.cambio === "entra") return "Entra";
+  if (c.cambio === "sale") return `Sale (era n.º ${c.prioridad_ref})`;
+  if (c.cambio === "cambia_posicion") return `n.º ${c.prioridad_ref} → n.º ${c.prioridad}`;
+  return "—";
+}
+
+function crearFila(c, conCambio) {
+  const tr = document.createElement("tr");
+  tr.className = "border-b border-slate-100";
+
+  tr.append(celda(c.prioridad === null ? "—" : String(c.prioridad), "font-semibold"));
+  tr.append(celda(c.categoria, "font-medium"));
+
+  const tdEstado = document.createElement("td");
+  tdEstado.className = "py-2 pr-3";
+  const badge = document.createElement("span");
+  badge.className = `inline-block border rounded-full px-2 py-0.5 text-xs whitespace-nowrap ${CLASE_ESTADO[c.estado]}`;
+  badge.textContent = ETIQUETA_ESTADO[c.estado];
+  tdEstado.append(badge);
+  tr.append(tdEstado);
+
+  tr.append(celda(c.motivo));
+  tr.append(celda(num(c.precio_prom, 2), "text-right"));
+  tr.append(celda(num(c.calif_prom, 2), "text-right"));
+  tr.append(celda(num(c.work_count), "text-right"));
+  tr.append(celda(num(c.n_libros), "text-right"));
+  tr.append(celda(num(c.indice_valor, 4), "text-right"));
+  if (conCambio) tr.append(celda(textoCambio(c), "pr-0"));
+  return tr;
+}
+
+// ---------- Estados de la pantalla ----------
 function mostrarCarga() {
   const cont = $("kpis");
   cont.replaceChildren();
@@ -71,13 +129,24 @@ function mostrarCarga() {
     s.className = "bg-white rounded-lg border border-slate-200 p-4 h-28 animate-pulse";
     cont.append(s);
   }
+  const tr = document.createElement("tr");
+  const td = celda("Cargando…", "text-slate-500");
+  td.colSpan = 10;
+  tr.append(td);
+  $("tabla-cuerpo").replaceChildren(tr);
   $("aviso-vacio").classList.add("hidden");
+  $("aviso-tabla").classList.add("hidden");
+  $("tabla-vacia").classList.add("hidden");
   $("error").classList.add("hidden");
 }
 
 function mostrarError(err) {
   $("kpis").replaceChildren();
+  $("tabla-cuerpo").replaceChildren();
+  $("conteo-tabla").textContent = "";
   $("aviso-vacio").classList.add("hidden");
+  $("aviso-tabla").classList.add("hidden");
+  $("tabla-vacia").classList.add("hidden");
   $("error-detalle").textContent = err.message;
   $("error").classList.remove("hidden");
 }
@@ -118,6 +187,17 @@ function renderKpis(d) {
   $("error").classList.add("hidden");
 }
 
+function renderTabla(d, kpis) {
+  const filas = d.categorias;
+  const conCambio = filas.some((c) => c.cambio !== "igual");
+  $("th-cambio").classList.toggle("hidden", !conCambio);
+  $("tabla-cuerpo").replaceChildren(...filas.map((c) => crearFila(c, conCambio)));
+  $("conteo-tabla").textContent = `${num(filas.length)} categorías mostradas`;
+  $("tabla-vacia").classList.toggle("hidden", filas.length !== 0);
+  // Aviso de la tabla: hay filas, pero los KPI dicen 0 evaluadas
+  $("aviso-tabla").classList.toggle("hidden", !(filas.length > 0 && kpis.kpis.evaluadas === 0));
+}
+
 function renderEncabezado() {
   $("escenario-activo").textContent = nombreEscenario(estado.escenario);
   const info = estado.escenarios.find((e) => e.id_escenario === estado.escenario);
@@ -125,6 +205,7 @@ function renderEncabezado() {
 
   const chips = [crearChip(`Escenario: ${nombreEscenario(estado.escenario)}`)];
   if (estado.califMin > 0) chips.push(crearChip(`Calificación ≥ ${num(estado.califMin, 1)}`));
+  if (estado.estadoCat) chips.push(crearChip(`Estado: ${ETIQUETA_ESTADO[estado.estadoCat]}`));
   $("filtros-activos").replaceChildren(...chips);
 }
 
@@ -133,13 +214,19 @@ async function cargar() {
   const mia = ++estado.peticion; // descarta respuestas viejas si el usuario cambia rápido
   renderEncabezado();
   mostrarCarga();
+
+  const paramsKpi = { escenario: estado.escenario, calif_min: estado.califMin };
+  const paramsCat = { ...paramsKpi };
+  if (estado.estadoCat) paramsCat.estado = estado.estadoCat; // el estado no afecta a los KPI
+
   try {
-    const d = await getJSON("/api/kpis", {
-      escenario: estado.escenario,
-      calif_min: estado.califMin,
-    });
+    const [kpis, cats] = await Promise.all([
+      getJSON("/api/kpis", paramsKpi),
+      getJSON("/api/categorias", paramsCat),
+    ]);
     if (mia !== estado.peticion) return;
-    renderKpis(d);
+    renderKpis(kpis);
+    renderTabla(cats, kpis);
   } catch (err) {
     if (mia !== estado.peticion) return;
     mostrarError(err);
@@ -152,23 +239,7 @@ function leerCalif() {
   return Math.min(5, Math.max(0, v));
 }
 
-async function iniciar() {
-  $("sel-escenario").addEventListener("change", (e) => {
-    estado.escenario = e.target.value;
-    cargar();
-  });
-  $("inp-calif").addEventListener("change", () => {
-    estado.califMin = leerCalif();
-    $("inp-calif").value = estado.califMin;
-    cargar();
-  });
-  $("btn-restablecer").addEventListener("click", () => {
-    estado.califMin = 0;
-    $("inp-calif").value = 0;
-    cargar();
-  });
-  $("btn-reintentar").addEventListener("click", () => (estado.escenarios.length ? cargar() : iniciar()));
-
+async function cargarEscenarios() {
   try {
     estado.escenarios = await getJSON("/api/escenarios");
     const sel = $("sel-escenario");
@@ -187,4 +258,31 @@ async function iniciar() {
   }
 }
 
-iniciar();
+function registrarEventos() {
+  $("sel-escenario").addEventListener("change", (e) => {
+    estado.escenario = e.target.value;
+    cargar();
+  });
+  $("inp-calif").addEventListener("change", () => {
+    estado.califMin = leerCalif();
+    $("inp-calif").value = estado.califMin;
+    cargar();
+  });
+  $("sel-estado").addEventListener("change", (e) => {
+    estado.estadoCat = e.target.value;
+    cargar();
+  });
+  $("btn-restablecer").addEventListener("click", () => {
+    estado.califMin = 0;
+    estado.estadoCat = "";
+    $("inp-calif").value = 0;
+    $("sel-estado").value = "";
+    cargar();
+  });
+  $("btn-reintentar").addEventListener("click", () =>
+    estado.escenarios.length ? cargar() : cargarEscenarios()
+  );
+}
+
+registrarEventos(); // una sola vez
+cargarEscenarios();
