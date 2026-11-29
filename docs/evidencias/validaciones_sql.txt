@@ -1,0 +1,120 @@
+﻿Evidencia SQL independiente (database\validaciones.sql)
+
+=== 1. base, umbrales originales (esc=base, p_max=35, w_min=5000, calif_min=0) ===
+ kpi1_evaluadas | kpi2_seleccionadas | kpi3_cumplimiento_pct | kpi4_indice_medio 
+----------------+--------------------+-----------------------+-------------------
+             33 |                 12 |                 36.36 |            0.8159
+(1 row)
+
+ entran | salen 
+--------+-------
+      0 |     0
+(1 row)
+
+ cambian_posicion 
+------------------
+                0
+(1 row)
+
+
+=== 2. base, P_MAX 36 (esc=base, p_max=36, w_min=5000, calif_min=0) ===
+ kpi1_evaluadas | kpi2_seleccionadas | kpi3_cumplimiento_pct | kpi4_indice_medio 
+----------------+--------------------+-----------------------+-------------------
+             33 |                 15 |                 45.45 |            0.8403
+(1 row)
+
+ entran | salen 
+--------+-------
+      3 |     0
+(1 row)
+
+ cambian_posicion 
+------------------
+               11
+(1 row)
+
+
+=== 3. base, P_MAX 33 (esc=base, p_max=33, w_min=5000, calif_min=0) ===
+ kpi1_evaluadas | kpi2_seleccionadas | kpi3_cumplimiento_pct | kpi4_indice_medio 
+----------------+--------------------+-----------------------+-------------------
+             33 |                  3 |                  9.09 |            0.9299
+(1 row)
+
+ entran | salen 
+--------+-------
+      0 |     9
+(1 row)
+
+ cambian_posicion 
+------------------
+                3
+(1 row)
+
+
+=== 4. base, P_MAX 33 y W_MIN 10000 (esc=base, p_max=33, w_min=10000, calif_min=0) ===
+ kpi1_evaluadas | kpi2_seleccionadas | kpi3_cumplimiento_pct | kpi4_indice_medio 
+----------------+--------------------+-----------------------+-------------------
+             33 |                  2 |                  6.06 |            0.9318
+(1 row)
+
+ entran | salen 
+--------+-------
+      0 |    10
+(1 row)
+
+ cambian_posicion 
+------------------
+                2
+(1 row)
+
+
+=== 5. prueba1_altera, originales (esc=prueba1_altera, p_max=35, w_min=5000, calif_min=0) ===
+ kpi1_evaluadas | kpi2_seleccionadas | kpi3_cumplimiento_pct | kpi4_indice_medio 
+----------------+--------------------+-----------------------+-------------------
+             33 |                 13 |                 39.39 |            0.8279
+(1 row)
+
+ entran | salen 
+--------+-------
+      0 |     0
+(1 row)
+
+ cambian_posicion 
+------------------
+                0
+(1 row)
+
+
+=== 6. prueba2_conserva, originales (esc=prueba2_conserva, p_max=35, w_min=5000, calif_min=0) ===
+ kpi1_evaluadas | kpi2_seleccionadas | kpi3_cumplimiento_pct | kpi4_indice_medio 
+----------------+--------------------+-----------------------+-------------------
+             33 |                 12 |                 36.36 |            0.8159
+(1 row)
+
+ entran | salen 
+--------+-------
+      0 |     0
+(1 row)
+
+ cambian_posicion 
+------------------
+                0
+(1 row)
+
+
+=== 7. base, calif_min 5 (sin resultados) (esc=base, p_max=35, w_min=5000, calif_min=5) ===
+ kpi1_evaluadas | kpi2_seleccionadas | kpi3_cumplimiento_pct | kpi4_indice_medio 
+----------------+--------------------+-----------------------+-------------------
+              0 |                  0 |                       |                  
+(1 row)
+
+ entran | salen 
+--------+-------
+      0 |     0
+(1 row)
+
+ cambian_posicion 
+------------------
+                0
+(1 row)
+

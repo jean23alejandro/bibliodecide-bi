@@ -1,0 +1,38 @@
+Evidencia de la API (/api/kpis, /api/comparacion)
+
+=== 1. base, umbrales originales {'escenario': 'base'} ===
+evaluadas=33 seleccionadas=12 cumplimiento_pct=36.36 indice_medio=0.8159 entran=0 salen=0 cambian=0
+
+=== 2. base, P_MAX 36 {'escenario': 'base', 'p_max': 36} ===
+evaluadas=33 seleccionadas=15 cumplimiento_pct=45.45 indice_medio=0.8403 entran=3 salen=0 cambian=11
+
+=== 3. base, P_MAX 33 {'escenario': 'base', 'p_max': 33} ===
+evaluadas=33 seleccionadas=3 cumplimiento_pct=9.09 indice_medio=0.9299 entran=0 salen=9 cambian=3
+
+=== 4. base, P_MAX 33 y W_MIN 10000 {'escenario': 'base', 'p_max': 33, 'w_min': 10000} ===
+evaluadas=33 seleccionadas=2 cumplimiento_pct=6.06 indice_medio=0.9318 entran=0 salen=10 cambian=2
+
+=== 5. prueba1_altera, originales {'escenario': 'prueba1_altera'} ===
+evaluadas=33 seleccionadas=13 cumplimiento_pct=39.39 indice_medio=0.8279 entran=0 salen=0 cambian=0
+
+=== 6. prueba2_conserva, originales {'escenario': 'prueba2_conserva'} ===
+evaluadas=33 seleccionadas=12 cumplimiento_pct=36.36 indice_medio=0.8159 entran=0 salen=0 cambian=0
+
+=== 7. base, calif_min 5 (sin resultados) {'escenario': 'base', 'calif_min': 5} ===
+evaluadas=0 seleccionadas=0 cumplimiento_pct=None indice_medio=None entran=0 salen=0 cambian=0
+
+=== /api/comparacion: base contra cada variante ===
+prueba1_altera: seleccionadas=13 entran=1 salen=0 cambian=11 solo_datos=0 total=12 decision_alterada=True
+   Spirituality | entra | pos None -> 2 | precio 35.0983 -> 34.265 | indice 0.9497 -> 0.9728
+   Religion | cambia_posicion | pos 2 -> 3 | precio 32.5671 -> 32.5671 | indice 0.965 -> 0.965
+   Historical Fiction | cambia_posicion | pos 3 -> 4 | precio 33.6442 -> 33.6442 | indice 0.9603 -> 0.9603
+   Mystery | cambia_posicion | pos 4 -> 5 | precio 31.7191 -> 31.7191 | indice 0.9261 -> 0.9261
+   Business | cambia_posicion | pos 5 -> 6 | precio 32.46 -> 32.46 | indice 0.8985 -> 0.8985
+   Science | cambia_posicion | pos 6 -> 7 | precio 33.0886 -> 33.0886 | indice 0.8851 -> 0.8851
+   Nonfiction | cambia_posicion | pos 7 -> 8 | precio 34.2602 -> 34.2602 | indice 0.8412 -> 0.8412
+   Romance | cambia_posicion | pos 8 -> 9 | precio 33.9337 -> 33.9337 | indice 0.7746 -> 0.7746
+   Philosophy | cambia_posicion | pos 9 -> 10 | precio 33.5582 -> 33.5582 | indice 0.7043 -> 0.7043
+   Science Fiction | cambia_posicion | pos 10 -> 11 | precio 33.8025 -> 33.8025 | indice 0.6656 -> 0.6656
+   Biography | cambia_posicion | pos 11 -> 12 | precio 33.662 -> 33.662 | indice 0.6536 -> 0.6536
+   Psychology | cambia_posicion | pos 12 -> 13 | precio 34.2186 -> 34.2186 | indice 0.501 -> 0.501
+prueba2_conserva: seleccionadas=12 entran=0 salen=0 cambian=0 solo_datos=0 total=0 decision_alterada=False
