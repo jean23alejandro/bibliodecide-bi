@@ -49,6 +49,8 @@ Curva de sensibilidad (base, W_MIN 5.000): la interfaz marca 12 seleccionadas en
 | Prueba 1, estado «Seleccionadas» | 13 filas; Spirituality en la posición 2 | 13 seleccionadas; Spirituality n.º 2, índice 0,9728, £34,27 y 48.746 obras | Coincide |
 | Drill-down Spirituality en Prueba 1 | «A New Earth» a £50,65 | 6 filas, 0 duplicados; promedio £34,2650 = tabla (✔) | Coincide |
 | Roll-up | «Volver a la vista general» cierra el panel | Cierra y quita el resaltado | Coincide |
+| Drill-down Humor en base | 10 filas, 0 duplicados (1.000 filas en el escenario) | 10 filas, 0 duplicados, 10 únicos; promedio £33,5010 = tabla (✔) | Coincide |
+| Drill-down Humor en prueba2 | 11 filas, 1 duplicado (book_id 182, ocurrencia 2) | 11 filas, 1 duplicado, 10 únicos; promedio £33,5010 = tabla (✔) | Coincide |
 
 ## 7.5 Selección sin resultados
 
@@ -60,8 +62,18 @@ Curva de sensibilidad (base, W_MIN 5.000): la interfaz marca 12 seleccionadas en
 
 ## Evidencias visuales
 
-- `screenshots/kpi_sin_resultados_calif5.webp`
-- `screenshots/tabla_vacia_calif5_seleccionadas.webp`
+| Prueba | Captura |
+|---|---|
+| 7.5 KPI sin resultados (calificación 5) | `screenshots/kpi_sin_resultados_calif5.webp` |
+| 7.5 Tabla vacía (calificación 5 + «Seleccionadas») | `screenshots/tabla_vacia_calif5_seleccionadas.webp` |
+| 7.2 Comparación base vs. prueba1 | `screenshots/comparacion-prueba1.jpg` |
+| 7.2 Comparación base vs. prueba2 (0 diferencias) | `screenshots/comparacion-prueba2.jpg` |
+| 7.4 Drill-down Spirituality (prueba1) | `screenshots/drill-down-spirituality.jpg` |
+| 7.4 Drill-down Humor (base) | `screenshots/drilldown_humor_base.jpg` |
+| 7.2 Drill-down Humor (prueba2, duplicado) | `screenshots/drilldown_humor_prueba2_duplicado.jpg` |
+| 7.3 Simulador P_MAX 36 | `screenshots/simulador-p_max-36.jpg` |
+| 7.3 Simulador P_MAX 33 | `screenshots/simulador-p_max-33.jpg` |
+| 7.3 Simulador P_MAX 33 y W_MIN 10.000 | `screenshots/simulador-p_max-33-w_min-10000.jpg` |
 
 ## Limitaciones de la validación
 
