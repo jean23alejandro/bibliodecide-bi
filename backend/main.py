@@ -1,6 +1,9 @@
 """API de BiblioDecide (solo lectura) y servidor del frontend."""
 from typing import Literal
 
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+
 from fastapi import FastAPI, HTTPException, Query
 
 from backend.db import ejecutar
@@ -241,3 +244,7 @@ def libros_de_categoria(clave: str, escenario: str = Query("base")):
         "duplicados": sum(1 for l in libros if l["es_duplicado"]),
         "libros": libros,
     }
+
+
+FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
+app.mount("/", StaticFiles(directory=FRONTEND, html=True), name="frontend")

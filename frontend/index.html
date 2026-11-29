@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BiblioDecide · Priorización de compras por categoría</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- Encabezado: problema, escenario activo y última actualización -->
+  <header class="bg-slate-900 text-white">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+      <div>
+        <h1 class="text-xl font-semibold">BiblioDecide</h1>
+        <p class="text-sm text-slate-300">¿Qué categorías de libros conviene comprar este ciclo?</p>
+      </div>
+      <div class="text-sm md:text-right">
+        <p>Escenario activo: <strong id="escenario-activo">…</strong></p>
+        <p class="text-slate-300">Datos cargados: <span id="ultima-actualizacion">…</span></p>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Barra de filtros -->
+    <section aria-label="Filtros" class="bg-white rounded-lg border border-slate-200 p-4">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end">
+        <div class="flex flex-col">
+          <label for="sel-escenario" class="text-sm font-medium mb-1">Escenario</label>
+          <select id="sel-escenario" class="border border-slate-300 rounded px-3 py-2 bg-white"></select>
+        </div>
+        <div class="flex flex-col">
+          <label for="inp-calif" class="text-sm font-medium mb-1">Calificación promedio mínima (0–5)</label>
+          <input id="inp-calif" type="number" min="0" max="5" step="0.1" value="0"
+                 class="border border-slate-300 rounded px-3 py-2 w-40">
+        </div>
+        <button id="btn-restablecer" type="button"
+                class="border border-slate-400 rounded px-4 py-2 hover:bg-slate-100">
+          Restablecer filtros
+        </button>
+      </div>
+      <p class="text-sm text-slate-600 mt-3">
+        Filtros activos: <span id="filtros-activos" class="inline-flex flex-wrap gap-2 align-middle"></span>
+      </p>
+    </section>
+
+    <!-- Error -->
+    <div id="error" role="alert" class="hidden bg-red-50 border border-red-300 text-red-800 rounded-lg p-4">
+      <p class="font-medium">No se pudieron cargar los datos.</p>
+      <p id="error-detalle" class="text-sm mt-1"></p>
+      <button id="btn-reintentar" type="button"
+              class="mt-3 bg-red-700 text-white rounded px-4 py-2 hover:bg-red-800">Reintentar</button>
+    </div>
+
+    <!-- KPI -->
+    <section aria-label="Indicadores clave" aria-live="polite">
+      <div id="kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"></div>
+      <p id="aviso-vacio" class="hidden mt-4 bg-amber-50 border border-amber-300 text-amber-900 rounded-lg p-3 text-sm">
+        Ninguna categoría evaluable cumple los filtros actuales. Baja la calificación mínima para ver resultados.
+      </p>
+    </section>
+
+    <!-- Aquí irán gráficos, comparación, simulador y tabla (pasos 4 a 7) -->
+
+  </main>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
