@@ -29,6 +29,9 @@ const estado = {
   filas: [],
   escenarioFilas: null,
   libros: null,
+  pMax: null,
+  wMin: null,
+  originales: null,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -232,6 +235,12 @@ function renderEncabezado() {
   const chips = [crearChip(`Escenario: ${nombreEscenario(estado.escenario)}`)];
   if (estado.califMin > 0) chips.push(crearChip(`Calificación ≥ ${num(estado.califMin, 1)}`));
   if (estado.estadoCat) chips.push(crearChip(`Estado: ${ETIQUETA_ESTADO[estado.estadoCat]}`));
+  if (estado.pMax !== null || estado.wMin !== null) {
+    const partes = [];
+    if (estado.pMax !== null) partes.push(`P_MAX £${num(estado.pMax, 2)}`);
+    if (estado.wMin !== null) partes.push(`obras mín. ${num(estado.wMin)}`);
+    chips.push(crearChip(`Simulación: ${partes.join(" · ")}`));
+  }
   $("filtros-activos").replaceChildren(...chips);
 }
 
@@ -242,18 +251,24 @@ async function cargar() {
   mostrarCarga();
 
   const paramsKpi = { escenario: estado.escenario, calif_min: estado.califMin };
+  if (estado.pMax !== null) paramsKpi.p_max = estado.pMax;
+  if (estado.wMin !== null) paramsKpi.w_min = estado.wMin;
   const paramsCat = { ...paramsKpi };
   if (estado.estadoCat) paramsCat.estado = estado.estadoCat; // el estado no afecta a los KPI
+  const paramsSens = { escenario: estado.escenario, calif_min: estado.califMin };
+  if (estado.wMin !== null) paramsSens.w_min = estado.wMin;
 
   try {
-    const [kpis, cats] = await Promise.all([
+    const [kpis, cats, sens] = await Promise.all([
       getJSON("/api/kpis", paramsKpi),
       getJSON("/api/categorias", paramsCat),
+      getJSON("/api/sensibilidad", paramsSens),
     ]);
     if (mia !== estado.peticion) return;
     renderKpis(kpis);
     renderTabla(cats, kpis);
     renderGraficos(cats, kpis);
+    renderSimulador(kpis, sens);
   } catch (err) {
     if (mia !== estado.peticion) return;
     mostrarError(err);
@@ -289,6 +304,8 @@ async function cargarEscenarios() {
 function registrarEventos() {
   $("sel-escenario").addEventListener("change", (e) => {
     estado.escenario = e.target.value;
+    estado.pMax = null;
+    estado.wMin = null;
     cargar();
     cargarLibros();
   });
@@ -307,6 +324,8 @@ function registrarEventos() {
     $("inp-calif").value = 0;
     $("sel-estado").value = "";
     cerrarCategoria();
+    estado.pMax = null;
+    estado.wMin = null;
     cargar();
   });
   $("btn-reintentar").addEventListener("click", () =>
@@ -314,6 +333,7 @@ function registrarEventos() {
   );
   $("btn-cerrar-libros").addEventListener("click", cerrarCategoria);
   $("sel-variante").addEventListener("change", renderComparacion);
+  registrarEventosSimulador();
 }
 
 registrarEventos(); // una sola vez

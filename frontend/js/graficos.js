@@ -182,8 +182,7 @@ function renderGraficos(cats, kpis) {
 }
 
 function limpiarGraficos() {
-  [["graf-barras", "vacio-barras"], ["graf-dispersion", "vacio-dispersion"], ["graf-motivos", "vacio-motivos"]]
-    .forEach(([d, v]) => {
+     [["graf-barras", "vacio-barras"], ["graf-dispersion", "vacio-dispersion"], ["graf-motivos", "vacio-motivos"], ["graf-sensibilidad", "vacio-sensibilidad"]]    .forEach(([d, v]) => {
       gid(d).classList.add("hidden");
       gid(v).classList.add("hidden");
       if (instancias[d]) instancias[d].clear();

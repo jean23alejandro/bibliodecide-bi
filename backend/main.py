@@ -328,5 +328,29 @@ def comparacion():
         "variantes": variantes,
     }
 
+@app.get("/api/sensibilidad")
+def sensibilidad(
+    escenario: str = Query("base"),
+    w_min: int | None = Query(None, ge=0),
+    calif_min: float = Query(0, ge=0, le=5),
+):
+    """Seleccionadas según P_MAX (25 a 50, paso 0,5), con W_MIN indicado o el original."""
+    orig = _parametros_originales(escenario)
+    w = orig["w_min"] if w_min is None else w_min
+    filas = _evaluar(escenario, orig["p_max"], w, orig["n_min_libros"], calif_min)
+    evaluables = [f for f in filas if f["evaluable"]]
+    puntos = []
+    for i in range(50, 101):
+        p = i / 2
+        n = sum(1 for f in evaluables if f["precio_prom"] <= p and f["work_count"] >= w)
+        puntos.append({"p_max": p, "seleccionadas": n})
+    return {
+        "escenario": escenario,
+        "w_min": w,
+        "p_max_original": orig["p_max"],
+        "evaluadas": len(evaluables),
+        "puntos": puntos,
+    }
+
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
 app.mount("/", StaticFiles(directory=FRONTEND, html=True), name="frontend")
