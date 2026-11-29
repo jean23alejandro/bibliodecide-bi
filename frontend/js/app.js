@@ -24,6 +24,11 @@ const estado = {
   estadoCat: "",
   escenarios: [],
   peticion: 0,
+  categoriaSel: null,
+  peticionLibros: 0,
+  filas: [],
+  escenarioFilas: null,
+  libros: null,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -97,10 +102,25 @@ function textoCambio(c) {
 
 function crearFila(c, conCambio) {
   const tr = document.createElement("tr");
-  tr.className = "border-b border-slate-100";
+  tr.className = "border-b border-slate-100 cursor-pointer hover:bg-slate-50";
+  tr.dataset.clave = c.clave_categoria;
+  tr.addEventListener("click", () => abrirCategoria(c.clave_categoria));
 
   tr.append(celda(c.prioridad === null ? "—" : String(c.prioridad), "font-semibold"));
-  tr.append(celda(c.categoria, "font-medium"));
+
+  const tdCat = document.createElement("td");
+  tdCat.className = "py-2 pr-3";
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "font-medium text-left text-blue-700 underline decoration-dotted hover:text-blue-900";
+  btn.textContent = c.categoria;
+  btn.title = "Ver los libros de esta categoría";
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    abrirCategoria(c.clave_categoria);
+  });
+  tdCat.append(btn);
+  tr.append(tdCat);
 
   const tdEstado = document.createElement("td");
   tdEstado.className = "py-2 pr-3";
@@ -190,6 +210,9 @@ function renderKpis(d) {
 
 function renderTabla(d, kpis) {
   const filas = d.categorias;
+  estado.filas = filas;
+  estado.escenarioFilas = d.escenario;
+
   const conCambio = filas.some((c) => c.cambio !== "igual");
   $("th-cambio").classList.toggle("hidden", !conCambio);
   $("tabla-cuerpo").replaceChildren(...filas.map((c) => crearFila(c, conCambio)));
@@ -197,6 +220,8 @@ function renderTabla(d, kpis) {
   $("tabla-vacia").classList.toggle("hidden", filas.length !== 0);
   // Aviso de la tabla: hay filas, pero los KPI dicen 0 evaluadas
   $("aviso-tabla").classList.toggle("hidden", !(filas.length > 0 && kpis.kpis.evaluadas === 0));
+  resaltarFila();
+  pintarVerificacion();
 }
 
 function renderEncabezado() {
@@ -264,6 +289,7 @@ function registrarEventos() {
   $("sel-escenario").addEventListener("change", (e) => {
     estado.escenario = e.target.value;
     cargar();
+    cargarLibros();
   });
   $("inp-calif").addEventListener("change", () => {
     estado.califMin = leerCalif();
@@ -279,6 +305,7 @@ function registrarEventos() {
     estado.estadoCat = "";
     $("inp-calif").value = 0;
     $("sel-estado").value = "";
+    cerrarCategoria();
     cargar();
   });
   $("btn-reintentar").addEventListener("click", () =>

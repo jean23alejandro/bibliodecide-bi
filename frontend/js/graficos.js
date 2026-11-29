@@ -24,13 +24,28 @@ const COLOR_MOTIVO = {
 };
 
 const instancias = {};
+let evBarras = [];
 const gid = (id) => document.getElementById(id);
 const nf = (d) => new Intl.NumberFormat("es-EC", { minimumFractionDigits: d, maximumFractionDigits: d });
 const esc = (t) =>
   String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 function graficoEn(idDiv) {
-  if (!instancias[idDiv]) instancias[idDiv] = echarts.init(gid(idDiv));
+  if (!instancias[idDiv]) {
+    const ch = echarts.init(gid(idDiv));
+    if (idDiv === "graf-barras") {
+      ch.on("click", (p) => {
+        const c = evBarras[p.dataIndex];
+        if (c) abrirCategoria(c.clave_categoria);
+      });
+    }
+    if (idDiv === "graf-dispersion") {
+      ch.on("click", (p) => {
+        if (p.data && p.data.c) abrirCategoria(p.data.c.clave_categoria);
+      });
+    }
+    instancias[idDiv] = ch;
+  }
   return instancias[idDiv];
 }
 
@@ -66,6 +81,7 @@ function renderBarras(filas) {
   const ev = filas
     .filter((c) => c.estado !== "no_evaluable")
     .sort((a, b) => b.indice_valor - a.indice_valor || a.categoria.localeCompare(b.categoria));
+    evBarras = ev;
   mostrar("graf-barras", "vacio-barras", ev.length > 0, Math.max(320, ev.length * 24 + 90));
   if (!ev.length) return;
 
