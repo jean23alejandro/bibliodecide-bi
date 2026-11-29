@@ -1,4 +1,6 @@
 """API de BiblioDecide (solo lectura) y servidor del frontend."""
+from typing import Literal
+
 from fastapi import FastAPI, HTTPException, Query
 
 from backend.db import ejecutar
@@ -113,4 +115,129 @@ def kpis(
         "kpis": _resumen(actual),
         "referencia": _resumen(referencia),
         "afectadas": _afectadas(actual, referencia),
+    }
+
+ESTADOS = Literal["seleccionada", "evaluada_no_seleccionada", "no_evaluable"]
+_ORDEN_ESTADO = {"seleccionada": 0, "evaluada_no_seleccionada": 1, "no_evaluable": 2}
+
+
+def _estado(f):
+    """Estado simplificado de la categoría para el filtro del usuario."""
+    if f["seleccionada"]:
+        return "seleccionada"
+    if f["evaluable"]:
+        return "evaluada_no_seleccionada"
+    return "no_evaluable"
+
+
+@app.get("/api/categorias")
+def categorias(
+    escenario: str = Query("base"),
+    p_max: float | None = Query(None, ge=0, le=1000),
+    w_min: int | None = Query(None, ge=0),
+    calif_min: float = Query(0, ge=0, le=5),
+    estado: ESTADOS | None = Query(None),
+):
+    """Categorías del escenario (sin paginar) con la regla recalculada.
+
+    La prioridad se calcula sobre el escenario completo; calif_min y estado
+    solo deciden qué filas se devuelven. Cada fila incluye su posición de
+    referencia (umbrales originales del escenario) y el tipo de cambio.
+    """
+    orig = _parametros_originales(escenario)
+    n_min = orig["n_min_libros"]
+    p = orig["p_max"] if p_max is None else p_max
+    w = orig["w_min"] if w_min is None else w_min
+
+    completo = ejecutar(
+        SQL_REGLA, {"esc": escenario, "p_max": p, "w_min": w, "n_min": n_min}
+    )
+    referencia = ejecutar(
+        SQL_REGLA,
+        {"esc": escenario, "p_max": orig["p_max"], "w_min": orig["w_min"], "n_min": n_min},
+    )
+    ref = {f["clave_categoria"]: f for f in referencia}
+
+    salida = []
+    for f in completo:
+        if f["calif_prom"] < calif_min:
+            continue
+        est = _estado(f)
+        if estado and est != estado:
+            continue
+        r = ref[f["clave_categoria"]]
+        if f["seleccionada"] and not r["seleccionada"]:
+            cambio = "entra"
+        elif r["seleccionada"] and not f["seleccionada"]:
+            cambio = "sale"
+        elif f["seleccionada"] and f["prioridad"] != r["prioridad"]:
+            cambio = "cambia_posicion"
+        else:
+            cambio = "igual"
+        salida.append({
+            "clave_categoria": f["clave_categoria"],
+            "categoria": f["categoria"],
+            "n_libros": f["n_libros"],
+            "precio_prom": round(f["precio_prom"], 4),
+            "calif_prom": round(f["calif_prom"], 4),
+            "work_count": f["work_count"],
+            "indice_valor": round(f["indice_valor"], 4),
+            "estado": est,
+            "motivo": f["motivo"],
+            "cumple_precio": f["cumple_precio"],
+            "cumple_demanda": f["cumple_demanda"],
+            "prioridad": f["prioridad"],
+            "prioridad_ref": r["prioridad"],
+            "seleccionada_ref": r["seleccionada"],
+            "cambio": cambio,
+        })
+
+    salida.sort(key=lambda x: (
+        _ORDEN_ESTADO[x["estado"]],
+        x["prioridad"] or 0,
+        -x["indice_valor"],
+        x["categoria"],
+    ))
+    return {
+        "escenario": escenario,
+        "parametros": {"p_max": p, "w_min": w, "n_min_libros": n_min, "calif_min": calif_min},
+        "originales": {"p_max": orig["p_max"], "w_min": orig["w_min"], "n_min_libros": n_min},
+        "filtro_estado": estado,
+        "total": len(salida),
+        "categorias": salida,
+    }
+
+
+@app.get("/api/categorias/{clave}/libros")
+def libros_de_categoria(clave: str, escenario: str = Query("base")):
+    """Drill-down: libros de una categoría en un escenario (con marca de duplicado)."""
+    _parametros_originales(escenario)  # 404 si el escenario no existe
+    cat = ejecutar(
+        """
+        SELECT categoria FROM decision_categorias
+        WHERE id_escenario = :esc AND clave_categoria = :clave
+        """,
+        {"esc": escenario, "clave": clave},
+    )
+    if not cat:
+        raise HTTPException(
+            status_code=404, detail=f"Categoría desconocida en {escenario}: {clave}"
+        )
+    libros = ejecutar(
+        """
+        SELECT book_id, ocurrencia, titulo, precio_gbp, calificacion,
+               disponibilidad, es_duplicado
+        FROM libros_escenario
+        WHERE id_escenario = :esc AND clave_categoria = :clave
+        ORDER BY precio_gbp DESC, titulo, ocurrencia
+        """,
+        {"esc": escenario, "clave": clave},
+    )
+    return {
+        "escenario": escenario,
+        "clave_categoria": clave,
+        "categoria": cat[0]["categoria"],
+        "total_filas": len(libros),
+        "duplicados": sum(1 for l in libros if l["es_duplicado"]),
+        "libros": libros,
     }
