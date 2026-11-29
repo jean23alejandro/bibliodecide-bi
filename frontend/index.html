@@ -71,6 +71,40 @@
       </p>
     </section>
 
+    <!-- Gráficos -->
+    <section aria-label="Gráficos" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <article class="bg-white rounded-lg border border-slate-200 p-4 lg:row-span-2">
+        <h2 class="text-lg font-semibold">Valor por categoría</h2>
+        <p class="text-sm text-slate-600 mb-2">¿Qué categorías evaluables ofrecen más valor por libra?</p>
+        <div id="graf-barras" class="w-full" style="height:400px"></div>
+        <p id="vacio-barras" class="hidden py-10 text-center text-slate-600">
+          No hay categorías evaluables con los filtros actuales.
+        </p>
+      </article>
+
+      <article class="bg-white rounded-lg border border-slate-200 p-4">
+        <h2 class="text-lg font-semibold">Precio vs. demanda</h2>
+        <p class="text-sm text-slate-600 mb-2">
+          ¿Dónde caen las categorías respecto a los umbrales? Se seleccionan las que quedan arriba a la izquierda de las líneas.
+        </p>
+        <div id="graf-dispersion" class="w-full" style="height:380px"></div>
+        <p id="vacio-dispersion" class="hidden py-10 text-center text-slate-600">
+          No hay categorías evaluables con los filtros actuales.
+        </p>
+      </article>
+
+      <article class="bg-white rounded-lg border border-slate-200 p-4">
+        <h2 class="text-lg font-semibold">Motivo de clasificación</h2>
+        <p class="text-sm text-slate-600 mb-2">
+          ¿Por qué quedan fuera las categorías? <span id="total-motivos"></span>
+        </p>
+        <div id="graf-motivos" class="w-full" style="height:240px"></div>
+        <p id="vacio-motivos" class="hidden py-10 text-center text-slate-600">
+          No hay categorías con los filtros actuales.
+        </p>
+      </article>
+    </section>
+
     <!-- Tabla de detalle -->
     <section aria-label="Tabla de detalle" class="bg-white rounded-lg border border-slate-200 p-4">
       <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between mb-3">
@@ -106,6 +140,8 @@
 
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <script src="/js/graficos.js"></script>
   <script src="/js/app.js"></script>
 </body>
 </html>

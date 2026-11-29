@@ -141,6 +141,7 @@ function mostrarCarga() {
 }
 
 function mostrarError(err) {
+  limpiarGraficos();
   $("kpis").replaceChildren();
   $("tabla-cuerpo").replaceChildren();
   $("conteo-tabla").textContent = "";
@@ -227,6 +228,7 @@ async function cargar() {
     if (mia !== estado.peticion) return;
     renderKpis(kpis);
     renderTabla(cats, kpis);
+    renderGraficos(cats, kpis);
   } catch (err) {
     if (mia !== estado.peticion) return;
     mostrarError(err);
