@@ -3,7 +3,7 @@
 Dashboard decisional para priorizar categorías de libros en el ciclo de compra de una biblioteca. Transforma los datos integrados en el reto ETL (Books to Scrape + Open Library) en una aplicación web interactiva con indicadores, gráficos, comparación de escenarios y un simulador de umbrales.
 
 **Autor:** JEAN CARLOS ALEJANDRO DE LA CRUZ
-**Video de demostración (5 min):** [PEGAR_ENLACE_AL_VIDEO](PEGAR_ENLACE_AL_VIDEO)
+**Video de demostración (5 min):** https://drive.google.com/file/d/1FZaOlLv-gFaicrI0Oho-TOpoyas_JI5s/view?usp=sharing
 
 ## Problema, audiencia y objetivo
 
@@ -87,6 +87,7 @@ Copy-Item .env.example .env
 ```powershell
 psql "TU_CADENA_DE_CONEXION" -f database/datos.sql
 ```
+`TU_CADENA_DE_CONEXION` es la misma cadena que escribes en `.env` (la de tu propia base). No la compartas ni la subas al repositorio.
 
 Resultado esperado: 150 filas en `decision_categorias`, 3.001 en `libros_escenario` y 3 en `metadatos_carga`.
 
